@@ -328,7 +328,6 @@ with tab3:
 
     st.divider()
 
-    # MODEL COMPARISON
 
     st.subheader("Cross-Validation Model Comparison")
 
@@ -364,8 +363,6 @@ with tab3:
             )
 
     st.divider()
-
-    # FEATURE IMPORTANCE
 
     st.subheader("Feature Importance")
 

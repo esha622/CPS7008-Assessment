@@ -1,0 +1,23 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.15.2, pytest-9.2.0, pluggy-1.7.0 -- /Users/ezzee/Downloads/CPS7008-Assessment/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/ezzee/Downloads/CPS7008-Assessment
+plugins: platformdirs-4.14.10, anyio-4.16.0
+collecting ... collected 14 items
+
+tests/test_workflows.py::test_customer_dataset_loading PASSED            [  7%]
+tests/test_workflows.py::test_customer_identifiers PASSED                [ 14%]
+tests/test_workflows.py::test_binary_target PASSED                       [ 21%]
+tests/test_workflows.py::test_data_partitioning PASSED                   [ 28%]
+tests/test_workflows.py::test_feature_target_alignment PASSED            [ 35%]
+tests/test_workflows.py::test_target_excluded_from_features PASSED       [ 42%]
+tests/test_workflows.py::test_independent_data_partitions PASSED         [ 50%]
+tests/test_workflows.py::test_trained_model_loading PASSED               [ 57%]
+tests/test_workflows.py::test_prediction_probabilities PASSED            [ 64%]
+tests/test_workflows.py::test_classification_threshold PASSED            [ 71%]
+tests/test_workflows.py::test_binary_predictions PASSED                  [ 78%]
+tests/test_workflows.py::test_model_optimisation_results PASSED          [ 85%]
+tests/test_workflows.py::test_saved_evaluation_predictions PASSED        [ 92%]
+tests/test_workflows.py::test_evaluation_metrics PASSED                  [100%]
+
+============================== 14 passed in 2.72s ==============================
