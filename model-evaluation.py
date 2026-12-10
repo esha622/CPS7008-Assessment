@@ -1,3 +1,4 @@
+
 import json
 import joblib
 import pandas as pd
@@ -14,7 +15,9 @@ from sklearn.metrics import (
     recall_score,
     f1_score,
     roc_auc_score,
+    roc_curve,
     average_precision_score,
+    precision_recall_curve,
     confusion_matrix,
     ConfusionMatrixDisplay,
     brier_score_loss
@@ -40,15 +43,20 @@ model = joblib.load(
     MODELS / "churn_pipeline.joblib"
 )
 
+
+# Load the selected model settings
+
 settings = joblib.load(
     MODELS / "settings.joblib"
 )
 
 prob = model.predict_proba(X_test)[:, 1]
 
+
 pred = (
     prob >= settings["threshold"]
 ).astype(int)
+
 
 metrics = {
 
@@ -124,29 +132,175 @@ cm = confusion_matrix(
     labels=[0, 1]
 )
 
+fig, ax = plt.subplots(figsize=(7, 5))
+
 ConfusionMatrixDisplay(
     cm,
     display_labels=["Retained", "Churned"]
 ).plot(
-    cmap="Blues"
+    cmap="Blues",
+    ax=ax
 )
 
-plt.title("Final Test Confusion Matrix")
+ax.set_title("Final Test Confusion Matrix")
+ax.set_xlabel("Predicted Customer Status")
+ax.set_ylabel("Actual Customer Status")
+
+fig.tight_layout()
+
+fig.savefig(
+    OUTPUTS / "confusion_matrix.png",
+    dpi=150,
+    bbox_inches="tight"
+)
+
+plt.close(fig)
+
+fpr, tpr, thresholds = roc_curve(
+    y_test,
+    prob
+)
+
+roc_auc = metrics["roc_auc"]
+
+plt.figure(figsize=(8, 6))
+
+plt.plot(
+    fpr,
+    tpr,
+    color="#2563EB",
+    linewidth=2,
+    label=f"{settings['model']} (AUC = {roc_auc:.3f})"
+)
+
+
+plt.plot(
+    [0, 1],
+    [0, 1],
+    color="grey",
+    linestyle="--",
+    label="Random Classifier (AUC = 0.500)"
+)
+
+plt.xlabel("False Positive Rate")
+plt.ylabel("True Positive Rate")
+
+plt.title(
+    "ROC Curve - Customer Churn Prediction"
+)
+
+plt.xlim(0, 1)
+plt.ylim(0, 1.02)
+
+plt.legend(loc="lower right")
+plt.grid(alpha=0.3)
 plt.tight_layout()
 
 plt.savefig(
-    OUTPUTS / "confusion_matrix.png"
+    OUTPUTS / "roc_curve.png",
+    dpi=150,
+    bbox_inches="tight"
 )
 
 plt.close()
 
-print("\nFINAL TEST RESULTS")
+precision, recall, pr_thresholds = precision_recall_curve(
+    y_test,
+    prob
+)
 
-for name, value in metrics.items():
-    print(name, ":", value)
+average_precision = metrics["average_precision"]
 
+# Calculate the proportion of churned customers
 
-print("\nCONFUSION MATRIX")
+churn_rate = y_test.mean()
+
+plt.figure(figsize=(8, 6))
+
+plt.step(
+    recall,
+    precision,
+    where="post",
+    color="#0D9488",
+    linewidth=2,
+    label=f"Average Precision = {average_precision:.3f}"
+)
+
+# Baseline representing the observed churn rate
+
+plt.axhline(
+    y=churn_rate,
+    color="grey",
+    linestyle="--",
+    label=f"Baseline = {churn_rate:.3f}"
+)
+
+plt.xlabel("Recall")
+plt.ylabel("Precision")
+
+plt.title(
+    "Precision-Recall Curve - Customer Churn Prediction"
+)
+
+plt.xlim(0, 1)
+plt.ylim(0, 1.02)
+
+plt.legend(loc="upper right")
+plt.grid(alpha=0.3)
+plt.tight_layout()
+
+plt.savefig(
+    OUTPUTS / "precision_recall_curve.png",
+    dpi=150,
+    bbox_inches="tight"
+)
+
+plt.close()
+
+print("FINAL TEST RESULTS")
+
+print("Selected Model:", metrics["selected_model"])
+
+print(f"Threshold: {metrics['threshold']:.2f}")
+
+print(f"Accuracy: {metrics['accuracy']:.4f}")
+
+print(
+    f"Balanced Accuracy: "
+    f"{metrics['balanced_accuracy']:.4f}"
+)
+
+print(f"Precision: {metrics['precision']:.4f}")
+
+print(f"Recall: {metrics['recall']:.4f}")
+
+print(f"F1 Score: {metrics['f1']:.4f}")
+
+print(f"ROC-AUC Score: {metrics['roc_auc']:.4f}")
+
+print(
+    f"Average Precision: "
+    f"{metrics['average_precision']:.4f}"
+)
+
+print(f"Brier Score: {metrics['brier_score']:.4f}")
+
+print("CONFUSION MATRIX")
+
 print(cm)
 
-print("\nEvaluation completed.")
+tn, fp, fn, tp = cm.ravel()
+
+print("\nTrue Negatives:", tn)
+print("False Positives:", fp)
+print("False Negatives:", fn)
+print("True Positives:", tp)
+print("GENERATED OUTPUT FILES")
+
+print("final_metrics.json")
+print("test_predictions.csv")
+print("confusion_matrix.png")
+print("roc_curve.png")
+print("precision_recall_curve.png")
+
+print("\nEvaluation completed successfully.")
