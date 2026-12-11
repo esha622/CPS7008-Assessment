@@ -8,7 +8,7 @@
     "f1": 0.2609387430389817,
     "roc_auc": 0.6792144069877948,
     "average_precision": 0.19937840448858205,
-    "brier_score": 0.15624915347885665,
+    "brier_score": 0.15624915347885668,
     "true_negatives": 1829,
     "false_positives": 809,
     "false_negatives": 120,

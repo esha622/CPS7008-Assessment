@@ -242,11 +242,11 @@ with tab3:
             metrics = json.load(file)
 
         st.write(
-            f"**Selected Model:** {metrics['selected_model']}"
+            f"**Selected Model:** {metrics.get('selected_model', 'Not recorded')}"
         )
 
         st.caption(
-            f"Classification Threshold: {metrics['threshold']:.2f}"
+            f"Classification Threshold: {metrics.get('threshold', settings['threshold']):.2f}"
         )
 
         # Main performance metrics
